@@ -4,48 +4,86 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ site_title }}</title>
+<meta name="description" content="Open-access working papers. HTML and PDF, built from LaTeX, deployed via GitHub Pages.">
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
-<header class="site-header">
-  <h1>{{ site_title }}</h1>
-  <p class="tagline">Open-access working papers. HTML and PDF.</p>
+<div class="announce">
+  <span>Open-access papers · HTML and PDF · <a href="https://github.com/Jss-on/subtanh">View source</a></span>
+</div>
+
+<nav class="site-nav">
+  <div class="container">
+    <a class="brand" href="./">subtanh</a>
+    <span class="nav-meta">Working Papers · {{ papers|length }}</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="label">Working papers</div>
+    <h1>Research, in the open.</h1>
+    <p class="lede">A static publishing surface for LaTeX. Each paper compiles to HTML and PDF and ships through GitHub Pages.</p>
+    <div class="cta-row">
+      <a class="btn-primary" href="#papers">Read papers</a>
+      <a class="btn-secondary" href="https://github.com/Jss-on/subtanh#add-a-paper">Submit a paper</a>
+    </div>
+  </div>
 </header>
 
-<main class="container">
-  {% if papers|length == 0 %}
-    <p class="empty">No papers yet.</p>
-  {% else %}
-  <ul class="paper-list">
-    {% for p in papers %}
-    <li class="paper-card">
-      <h2 class="paper-title">
-        <a href="papers/{{ p.slug }}/paper.html">{{ p.title }}</a>
-      </h2>
-      <div class="paper-meta">
-        {% if p.authors %}<span class="authors">{{ p.authors | join(', ') }}</span>{% endif %}
-        {% if p.date %}<span class="date">{{ p.date }}</span>{% endif %}
+<main>
+  <section class="container" id="papers">
+    <div class="section-head">
+      <div>
+        <div class="label">Index</div>
+        <h2>All papers</h2>
       </div>
-      {% if p.abstract %}
-      <p class="abstract">{{ p.abstract }}</p>
-      {% endif %}
-      <div class="paper-links">
-        <a class="btn" href="papers/{{ p.slug }}/index.html">Read HTML</a>
-        <a class="btn" href="papers/{{ p.slug }}/paper.pdf">Download PDF</a>
-      </div>
-      {% if p.tags %}
-      <div class="tags">
-        {% for t in p.tags %}<span class="tag">{{ t }}</span>{% endfor %}
-      </div>
-      {% endif %}
-    </li>
-    {% endfor %}
-  </ul>
-  {% endif %}
+      <span class="count">{{ papers|length }} entries</span>
+    </div>
+
+    {% if papers|length == 0 %}
+      <div class="empty">No papers yet</div>
+    {% else %}
+    <ul class="paper-list">
+      {% for p in papers %}
+      <li class="paper-row">
+        <div class="body">
+          <div class="label">Paper · {{ p.slug }}</div>
+          <h3><a href="papers/{{ p.slug }}/paper.html">{{ p.title }}</a></h3>
+          {% if p.authors %}
+          <p class="authors">{{ p.authors | join(', ') }}</p>
+          {% endif %}
+          {% if p.abstract %}
+          <p class="abstract">{{ p.abstract }}</p>
+          {% endif %}
+          <div class="row-actions">
+            <a class="btn-primary" href="papers/{{ p.slug }}/paper.html">Open</a>
+            <a class="btn-secondary" href="papers/{{ p.slug }}/index.html">Read HTML</a>
+            <a class="btn-secondary" href="papers/{{ p.slug }}/paper.pdf">Download PDF</a>
+          </div>
+          {% if p.tags %}
+          <div class="tags">
+            {% for t in p.tags %}<span class="tag">{{ t }}</span>{% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        <aside class="meta-col">
+          {% if p.date %}<span class="date">{{ p.date }}</span>{% endif %}
+          <span>WP-{{ "%03d"|format(loop.index) }}</span>
+        </aside>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </section>
 </main>
 
 <footer class="site-footer">
-  <p>Built with LaTeXML + GitHub Pages.</p>
+  <div class="container">
+    <div class="col brand-mono">subtanh</div>
+    <div class="col">Built with LaTeXML + GitHub Pages</div>
+    <div class="col"><a href="https://github.com/Jss-on/subtanh">Source on GitHub</a></div>
+  </div>
 </footer>
 </body>
 </html>

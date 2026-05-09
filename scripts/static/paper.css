@@ -1,39 +1,236 @@
+/*
+ * Paper reading view — styles applied to LaTeXML's HTML5 output.
+ * Cohere-inspired: white canvas, ink body, action-blue links, soft-stone abstract.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500&family=Inter:wght@400&family=JetBrains+Mono:wght@400&display=swap');
+
+:root {
+  --ink: #212121;
+  --canvas: #ffffff;
+  --soft-stone: #eeece7;
+  --hairline: #d9d9dd;
+  --slate: #75758a;
+  --body-muted: #616161;
+  --action-blue: #1863dc;
+  --deep-green: #003c33;
+  --coral: #ff7759;
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Inter', ui-sans-serif, system-ui, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+}
+
 html, body {
   margin: 0;
   padding: 0;
-  background: #fff;
-  color: #1a1a1a;
-  font: 17px/1.6 Georgia, "Times New Roman", serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
 }
-body { padding: 2rem 1.25rem 4rem; }
+
+body { padding: 48px 24px 96px; }
 
 .ltx_page_main, .ltx_document {
-  max-width: 780px;
+  max-width: 760px;
   margin: 0 auto;
 }
 
-.ltx_title_document { font-size: 1.7rem; line-height: 1.3; margin: 1rem 0 .5rem; }
-.ltx_authors { color: #555; margin-bottom: 1.25rem; }
+a, .ltx_ref { color: var(--action-blue); text-decoration: none; }
+a:hover, .ltx_ref:hover { text-decoration: underline; }
+
+/* Title block */
+.ltx_title_document {
+  font-family: var(--font-display);
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.96px;
+  margin: 0 0 20px;
+  color: var(--ink);
+}
+.ltx_authors, .ltx_personname, .ltx_dates, .ltx_role_author {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--body-muted);
+  margin-bottom: 4px;
+}
+
+/* Abstract */
 .ltx_abstract {
-  background: #f6f8fb;
-  border-left: 3px solid #2a4d8f;
-  padding: .75rem 1rem;
-  margin: 1.25rem 0 1.75rem;
+  background: var(--soft-stone);
+  border-radius: 22px;
+  padding: 32px;
+  margin: 40px 0;
+  font-size: 16px;
 }
-.ltx_section_title, .ltx_subsection_title { color: #1a1a1a; }
-.ltx_section_title { margin-top: 2rem; }
+.ltx_abstract .ltx_title_abstract {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.28px;
+  color: var(--slate);
+  margin-bottom: 12px;
+  font-weight: 400;
+}
+.ltx_abstract p { margin: 0; }
 
+/* Section headings */
+.ltx_title_section {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.28px;
+  font-weight: 400;
+  color: var(--ink);
+  margin: 56px 0 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
+}
+.ltx_title_subsection {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 400;
+  letter-spacing: -0.22px;
+  color: var(--ink);
+  margin: 36px 0 12px;
+}
+.ltx_title_subsubsection {
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 28px 0 8px;
+}
+
+/* Tags / numbering */
+.ltx_tag {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  color: var(--slate);
+  margin-right: 8px;
+  letter-spacing: 0.2px;
+}
+
+/* TOC */
+.ltx_TOC, .ltx_toclist {
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  padding: 24px 0;
+  margin: 32px 0;
+}
+.ltx_toctitle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.28px;
+  color: var(--slate);
+  margin-bottom: 12px;
+}
+.ltx_tocentry { padding: 4px 0; }
+
+/* Theorems & proofs */
 .ltx_theorem, .ltx_proof {
-  border-left: 2px solid #ccc;
-  padding-left: .75rem;
-  margin: 1rem 0;
+  border-left: 2px solid var(--deep-green);
+  padding: 8px 0 8px 16px;
+  margin: 20px 0;
+  background: transparent;
+}
+.ltx_theorem .ltx_title, .ltx_proof .ltx_title {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--deep-green);
+  text-transform: none;
+  margin-bottom: 6px;
 }
 
-a { color: #2a4d8f; }
-pre, code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .95em; }
+/* Equations */
+.ltx_equation, .ltx_eqn_table, .ltx_eqn_row {
+  overflow-x: auto;
+  font-size: 1em;
+}
+.ltx_equation { margin: 16px 0; }
 
-.ltx_equation, .ltx_eqn_table { overflow-x: auto; }
+/* Tables */
+.ltx_tabular {
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 15px;
+  width: 100%;
+}
+.ltx_tabular td, .ltx_tabular th {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--hairline);
+}
+.ltx_tabular th { text-align: left; font-weight: 500; color: var(--ink); }
+.ltx_caption {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--body-muted);
+  margin: 8px 0 24px;
+}
+
+/* Figures */
+.ltx_figure {
+  margin: 32px 0;
+  text-align: center;
+}
+.ltx_figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* Code */
+pre, code, .ltx_verbatim {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+pre, .ltx_verbatim {
+  background: #f7f7f8;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+
+/* Bibliography */
+.ltx_biblist {
+  font-size: 15px;
+  color: var(--body-muted);
+}
+.ltx_bibitem { margin: 12px 0; padding-left: 24px; text-indent: -24px; }
+
+/* Lists */
+ul, ol { padding-left: 24px; }
+li { margin: 4px 0; }
+
+/* Back-to-index hairline header */
+.paper-back-bar {
+  position: sticky;
+  top: 0;
+  background: var(--canvas);
+  border-bottom: 1px solid var(--hairline);
+  padding: 12px 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.28px;
+  color: var(--slate);
+  margin: -48px -24px 32px;
+  padding: 12px 24px;
+  z-index: 10;
+}
+.paper-back-bar a { color: var(--slate); }
+.paper-back-bar a:hover { color: var(--ink); }
 
 @media (max-width: 600px) {
-  body { padding: 1rem; font-size: 16px; }
+  body { padding: 32px 16px 64px; font-size: 16px; }
+  .ltx_abstract { padding: 24px; border-radius: 16px; }
+  .ltx_title_section { font-size: 24px; }
+  .paper-back-bar { margin: -32px -16px 24px; padding: 12px 16px; }
 }

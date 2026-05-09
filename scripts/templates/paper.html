@@ -4,36 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ paper.title }}</title>
+<meta name="description" content="{{ paper.abstract|truncate(160) }}">
 <link rel="stylesheet" href="../../site.css">
 </head>
 <body>
-<header class="site-header">
-  <p><a href="../../index.html">&larr; back to index</a></p>
-  <h1>{{ paper.title }}</h1>
-  <div class="paper-meta">
-    {% if paper.authors %}<span class="authors">{{ paper.authors | join(', ') }}</span>{% endif %}
-    {% if paper.date %}<span class="date">{{ paper.date }}</span>{% endif %}
+<div class="announce">
+  <span>Open-access papers · HTML and PDF · <a href="../../index.html">View index</a></span>
+</div>
+
+<nav class="site-nav">
+  <div class="container">
+    <a class="brand" href="../../index.html">subtanh</a>
+    <span class="nav-meta">Paper · {{ paper.slug }}</span>
+  </div>
+</nav>
+
+<header class="paper-hero">
+  <div class="container">
+    <a class="back-link" href="../../index.html">&larr; Back to index</a>
+    <div class="label">Working paper · {{ paper.slug }}</div>
+    <h1>{{ paper.title }}</h1>
+    <div class="meta">
+      {% if paper.authors %}<span class="authors">{{ paper.authors | join(', ') }}</span>{% endif %}
+      {% if paper.date %} · <span class="date">{{ paper.date }}</span>{% endif %}
+    </div>
   </div>
 </header>
+
 <main class="container">
   {% if paper.abstract %}
-  <section class="abstract-block">
-    <h2>Abstract</h2>
+  <section class="abstract-card">
+    <div class="label">Abstract</div>
     <p>{{ paper.abstract }}</p>
   </section>
   {% endif %}
-  <section class="paper-links">
-    <a class="btn primary" href="index.html">Read HTML version</a>
-    <a class="btn" href="paper.pdf">Download PDF</a>
+
+  <section class="action-row">
+    <a class="btn-primary" href="index.html">Read HTML version</a>
+    <a class="btn-secondary" href="paper.pdf">Download PDF</a>
   </section>
+
   {% if paper.tags %}
   <section class="tags">
     {% for t in paper.tags %}<span class="tag">{{ t }}</span>{% endfor %}
   </section>
   {% endif %}
 </main>
+
 <footer class="site-footer">
-  <p>Built with LaTeXML + GitHub Pages.</p>
+  <div class="container">
+    <div class="col brand-mono">subtanh</div>
+    <div class="col">Built with LaTeXML + GitHub Pages</div>
+    <div class="col"><a href="../../index.html">All papers</a></div>
+  </div>
 </footer>
 </body>
 </html>
