@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ paper.title }}</title>
+<link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+<header class="site-header">
+  <p><a href="../../index.html">&larr; back to index</a></p>
+  <h1>{{ paper.title }}</h1>
+  <div class="paper-meta">
+    {% if paper.authors %}<span class="authors">{{ paper.authors | join(', ') }}</span>{% endif %}
+    {% if paper.date %}<span class="date">{{ paper.date }}</span>{% endif %}
+  </div>
+</header>
+<main class="container">
+  {% if paper.abstract %}
+  <section class="abstract-block">
+    <h2>Abstract</h2>
+    <p>{{ paper.abstract }}</p>
+  </section>
+  {% endif %}
+  <section class="paper-links">
+    <a class="btn primary" href="index.html">Read HTML version</a>
+    <a class="btn" href="paper.pdf">Download PDF</a>
+  </section>
+  {% if paper.tags %}
+  <section class="tags">
+    {% for t in paper.tags %}<span class="tag">{{ t }}</span>{% endfor %}
+  </section>
+  {% endif %}
+</main>
+<footer class="site-footer">
+  <p>Built with LaTeXML + GitHub Pages.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ site_title }}</title>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>{{ site_title }}</h1>
+  <p class="tagline">Open-access working papers. HTML and PDF.</p>
+</header>
+
+<main class="container">
+  {% if papers|length == 0 %}
+    <p class="empty">No papers yet.</p>
+  {% else %}
+  <ul class="paper-list">
+    {% for p in papers %}
+    <li class="paper-card">
+      <h2 class="paper-title">
+        <a href="papers/{{ p.slug }}/paper.html">{{ p.title }}</a>
+      </h2>
+      <div class="paper-meta">
+        {% if p.authors %}<span class="authors">{{ p.authors | join(', ') }}</span>{% endif %}
+        {% if p.date %}<span class="date">{{ p.date }}</span>{% endif %}
+      </div>
+      {% if p.abstract %}
+      <p class="abstract">{{ p.abstract }}</p>
+      {% endif %}
+      <div class="paper-links">
+        <a class="btn" href="papers/{{ p.slug }}/index.html">Read HTML</a>
+        <a class="btn" href="papers/{{ p.slug }}/paper.pdf">Download PDF</a>
+      </div>
+      {% if p.tags %}
+      <div class="tags">
+        {% for t in p.tags %}<span class="tag">{{ t }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</main>
+
+<footer class="site-footer">
+  <p>Built with LaTeXML + GitHub Pages.</p>
+</footer>
+</body>
+</html>

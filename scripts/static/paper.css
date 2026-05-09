@@ -1,0 +1,39 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: #1a1a1a;
+  font: 17px/1.6 Georgia, "Times New Roman", serif;
+}
+body { padding: 2rem 1.25rem 4rem; }
+
+.ltx_page_main, .ltx_document {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.ltx_title_document { font-size: 1.7rem; line-height: 1.3; margin: 1rem 0 .5rem; }
+.ltx_authors { color: #555; margin-bottom: 1.25rem; }
+.ltx_abstract {
+  background: #f6f8fb;
+  border-left: 3px solid #2a4d8f;
+  padding: .75rem 1rem;
+  margin: 1.25rem 0 1.75rem;
+}
+.ltx_section_title, .ltx_subsection_title { color: #1a1a1a; }
+.ltx_section_title { margin-top: 2rem; }
+
+.ltx_theorem, .ltx_proof {
+  border-left: 2px solid #ccc;
+  padding-left: .75rem;
+  margin: 1rem 0;
+}
+
+a { color: #2a4d8f; }
+pre, code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: .95em; }
+
+.ltx_equation, .ltx_eqn_table { overflow-x: auto; }
+
+@media (max-width: 600px) {
+  body { padding: 1rem; font-size: 16px; }
+}

@@ -1,0 +1,106 @@
+:root {
+  --fg: #1a1a1a;
+  --muted: #555;
+  --bg: #fafafa;
+  --card: #ffffff;
+  --accent: #2a4d8f;
+  --border: #e3e3e3;
+  --tag-bg: #eef2fb;
+  --tag-fg: #2a4d8f;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.site-header {
+  padding: 2rem 1.5rem 1rem;
+  max-width: 920px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+.site-header h1 { margin: 0 0 .25rem; font-size: 1.75rem; }
+.tagline { margin: 0; color: var(--muted); }
+
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.paper-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.paper-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem 1.25rem 1rem;
+}
+.paper-title {
+  margin: 0 0 .35rem;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+.paper-meta {
+  font-size: .9rem;
+  color: var(--muted);
+  margin-bottom: .5rem;
+}
+.paper-meta .authors::after {
+  content: " · ";
+  margin: 0 .25rem;
+  color: var(--border);
+}
+.paper-meta .authors:last-child::after { content: ""; }
+
+.abstract { margin: .5rem 0 .75rem; color: #333; }
+.abstract-block { margin-bottom: 1.5rem; }
+
+.paper-links { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
+.btn {
+  display: inline-block;
+  padding: .4rem .85rem;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  font-size: .9rem;
+  color: var(--accent);
+  background: transparent;
+}
+.btn:hover { background: var(--accent); color: #fff; text-decoration: none; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: #1d3a6e; }
+
+.tags { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+.tag {
+  font-size: .75rem;
+  padding: .15rem .55rem;
+  border-radius: 999px;
+  background: var(--tag-bg);
+  color: var(--tag-fg);
+}
+
+.empty { color: var(--muted); }
+
+.site-footer {
+  max-width: 920px;
+  margin: 2rem auto 0;
+  padding: 1rem 1.5rem 2rem;
+  color: var(--muted);
+  font-size: .85rem;
+  border-top: 1px solid var(--border);
+}

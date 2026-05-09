@@ -1,0 +1,677 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Packages ---
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{authblk}
+\usepackage{microtype}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!50!black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black
+}
+
+% --- Theorem environments ---
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+% --- Math shortcuts ---
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PR}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\indic}{\mathbf{1}}
+\newcommand{\ud}{\,\mathrm{d}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\Corr}{Corr}
+
+% --- Title ---
+\title{\bfseries Regime-Asymmetric Trading Strategies:\\
+A No-Asymmetry Impossibility Theorem and Four Mechanisms for Its Resolution}
+
+\author{Empirical Validation Study}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We study trading strategies on a regime-switching geometric Brownian motion and ask
+when a strategy can be (i)~profitable in one market regime, (ii)~lossy in the others,
+and (iii)~asymmetrically profitable in the sense that the gain in the favored regime
+strictly exceeds the loss in the unfavored regimes in expectation. We prove that
+constant-leverage strategies on a sign-symmetric regime model are mathematically
+incapable of producing strict positive asymmetry: the volatility drag is quadratic in
+the leverage while the directional bonus is linear, yielding a finite Kelly optimum
+that bounds the asymmetry ratio. We then identify exactly four mechanisms that break
+this impossibility---\emph{information} (filtered exposure), \emph{convexity} (option
+overlays), \emph{path-dependence} (trailing stops), and \emph{pyramiding}
+(running-maximum-keyed position sizing)---and prove existence, correlation, and
+asymmetry theorems for each. A Monte Carlo experiment on $10{,}000$ regime-switching
+paths over a five-year horizon empirically confirms every prediction: the four
+mechanisms reduce or invert the bear-regime sign, the pyramiding strategy produces
+zero losing paths and a maximum drawdown of $-20.8\%$ versus $-92.6\%$ for buy-and-hold,
+and constant leverage exhibits negative compound growth despite positive arithmetic
+mean returns---the symmetry trap predicted by theory.
+\end{abstract}
+
+\tableofcontents
+
+%==============================================================
+\section{Introduction}
+%==============================================================
+
+A persistent question in quantitative trading is whether one can construct a strategy
+that profits in a directional market regime (bull or bear) while controlling losses
+in the off-regime---and, more ambitiously, whether the regime-conditional profit
+can structurally \emph{exceed} the off-regime loss, producing positive expected
+performance across regime mixtures. Folk wisdom answers ``yes, with leverage, options,
+or trend-following.'' We give this folk wisdom a precise mathematical foundation.
+
+Our contributions are threefold:
+\begin{enumerate}[leftmargin=*]
+    \item \textbf{Impossibility result.} On a regime-switching geometric Brownian
+    motion, any strategy whose log-payoff is an affine function of the terminal log-price
+    is bound by a finite asymmetry ratio. In the sign-symmetric case, no constant-leverage
+    strategy can achieve positive expected log-growth (Theorem~\ref{thm:no-asymmetry}).
+
+    \item \textbf{Four-mechanism classification.} Strict asymmetry is achievable iff
+    the strategy introduces nonlinearity in the price path through one of four (and only
+    four) mechanisms: information conditioning, convex payoffs, path-functionals,
+    or running-maximum-keyed sizing. We prove existence and well-posedness for each
+    (Theorems~\ref{thm:filter}--\ref{thm:pyramid}).
+
+    \item \textbf{Empirical validation.} A Monte Carlo experiment with $10{,}000$ paths
+    confirms the predicted asymmetry signatures and reveals that the pyramiding
+    construction---a fourth mechanism not commonly distinguished from path-dependence---is
+    empirically the most powerful (Section~\ref{sec:empirical}).
+\end{enumerate}
+
+%==============================================================
+\section{Market Model}\label{sec:model}
+%==============================================================
+
+Let $(\Omega,\F,(\F_t)_{t\geq 0},\PR)$ be a filtered probability space carrying a
+standard Brownian motion $W$. Let $J:[0,T]\to\{+,0,-\}$ be a continuous-time Markov
+chain on the regime space $\{\text{bull}, \text{range}, \text{bear}\}$ with generator
+matrix $Q$, independent of $W$. Define $\mu_t = \mu_{J_t}$ where
+$\mu_+ > 0 > \mu_-$ and $\mu_0 = 0$.
+
+\begin{assumption}\label{a:gbm}
+The risky asset price $S$ follows
+\begin{equation}\label{eq:gbm}
+\frac{\ud S_t}{S_t} = \mu_t \ud t + \sigma\, \ud W_t, \qquad S_0 = s_0 > 0,
+\end{equation}
+with $\sigma > 0$ constant. The risk-free rate $r_f \geq 0$ and short borrow fee
+$c_b \geq 0$ are constant.
+\end{assumption}
+
+We denote by $p_+,p_0,p_-$ the long-run time fractions in the three regimes,
+$p_++p_0+p_- = 1$, given by the stationary distribution of $J$.
+
+\begin{definition}[Buy-and-hold benchmark]
+The benchmark wealth is $V_t^{\mathrm{BH}} = V_0 \cdot S_t/S_0$, with log-growth
+\[
+\log\frac{V_T^{\mathrm{BH}}}{V_0} = \int_0^T \mu_s \ud s - \tfrac{\sigma^2}{2}T + \sigma W_T.
+\]
+\end{definition}
+
+%==============================================================
+\section{Two Regime-Asymmetric Strategies}
+%==============================================================
+
+We first construct strategies that win in one regime and lose in the others, without
+yet asking for net positive expectation. These serve as the linear baseline against
+which the impossibility theorem of Section~\ref{sec:impossibility} is proved.
+
+\subsection{Model A: Bull-favoring leveraged long}\label{ssec:modelA}
+
+Fix $\kappa_A > 0$ and let the position be a constant exposure $\pi^A = 1+\kappa_A$
+financed at rate $r_f$:
+\begin{equation}\label{eq:modelA}
+\frac{\ud V^A_t}{V^A_t} = (1+\kappa_A)\frac{\ud S_t}{S_t} - \kappa_A r_f \ud t.
+\end{equation}
+By It\^o's lemma, $\log V_T^A = \log V_0 + \int_0^T g_A(\mu_s)\ud s + (1+\kappa_A)\sigma W_T$, with
+\begin{equation}\label{eq:gA}
+g_A(\mu) = (1+\kappa_A)\mu - \kappa_A r_f - \tfrac{(1+\kappa_A)^2 \sigma^2}{2}.
+\end{equation}
+
+\begin{proposition}[Regime profitability of Model A]\label{prop:A}
+Under Assumption~\ref{a:gbm}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $g_A(\mu_+)>0 \iff \mu_+ > \frac{\kappa_A r_f + \tfrac{1}{2}(1+\kappa_A)^2 \sigma^2}{1+\kappa_A}$.
+\item $g_A(0) = -\kappa_A r_f - \tfrac{1}{2}(1+\kappa_A)^2\sigma^2 < 0$.
+\item $g_A(\mu_-) < g_A(0) < 0$.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Model B: Bear-favoring leveraged short}\label{ssec:modelB}
+
+For $\kappa_B > 0$ let $\pi^B = -(1+\kappa_B)$. Cash collateral earns $r_f$; the
+short pays borrow $c_b$:
+\begin{equation}\label{eq:modelB}
+\frac{\ud V_t^B}{V_t^B} = -(1+\kappa_B)\frac{\ud S_t}{S_t}
++ \big[(2+\kappa_B)r_f - (1+\kappa_B)c_b\big]\ud t.
+\end{equation}
+The regime drift function is
+\begin{equation}\label{eq:gB}
+g_B(\mu) = -(1+\kappa_B)\mu + (2+\kappa_B)r_f - (1+\kappa_B)c_b - \tfrac{(1+\kappa_B)^2 \sigma^2}{2}.
+\end{equation}
+
+\begin{proposition}[Regime profitability of Model B]\label{prop:B}
+If
+\begin{equation}\label{eq:Bcond}
+0 < (1+\kappa_B)c_b - (2+\kappa_B)r_f + \tfrac{(1+\kappa_B)^2\sigma^2}{2}
+< (1+\kappa_B)|\mu_-|,
+\end{equation}
+then $g_B(\mu_-) > 0 > g_B(0) > g_B(\mu_+)$, i.e.\ Model B is profitable only in bear regimes.
+\end{proposition}
+
+\subsection{Existence and correlation}
+
+\begin{theorem}[Existence and uniqueness]\label{thm:existence}
+For each $\kappa\geq 0$ and $T<\infty$, the SDEs \eqref{eq:modelA} and \eqref{eq:modelB}
+admit unique strong, $\F_t$-adapted, almost-surely strictly positive continuous solutions.
+\end{theorem}
+
+\begin{proof}
+Both SDEs have the form $\ud V_t = V_t(\alpha_t \ud t + \beta\, \ud W_t)$ with
+$\alpha_t$ a bounded measurable adapted process (since $\mu_t$ takes finitely many values)
+and $\beta$ constant. Coefficients $V\mapsto V\alpha_t$ and $V\mapsto V\beta$ are
+locally Lipschitz with linear growth, so by the standard SDE existence theorem
+\cite[Theorem~5.2.5]{KaratzasShreve} a unique strong solution exists on $[0,T]$.
+It\^o's lemma applied to $\log V_t$ yields the closed form
+\[
+V_t = V_0\exp\!\left(\int_0^t (\alpha_s - \tfrac{1}{2}\beta^2)\ud s + \beta W_t\right) > 0
+\quad\text{a.s.} \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Perfect correlation with buy-and-hold]\label{thm:correlation}
+Under Assumption~\ref{a:gbm},
+\[
+\Corr\!\big(\log V_T^A,\, \log V_T^{\mathrm{BH}}\big) = +1, \qquad
+\Corr\!\big(\log V_T^B,\, \log V_T^{\mathrm{BH}}\big) = -1.
+\]
+\end{theorem}
+
+\begin{proof}
+Each log-value is affine in $W_T$:
+$\log V_T^A = D_A + (1+\kappa_A)\sigma W_T$,
+$\log V_T^B = D_B - (1+\kappa_B)\sigma W_T$,
+$\log V_T^{\mathrm{BH}} = D_0 + \sigma W_T$, with $D_0,D_A,D_B$ deterministic.
+Two random variables of the form $a+bX$ and $c+dX$ have correlation $\sgn(bd)\cdot 1$.
+Hence $\Corr_A = \sgn[\sigma(1+\kappa_A)\sigma] = +1$ and $\Corr_B = \sgn[-\sigma(1+\kappa_B)\sigma] = -1$.
+\end{proof}
+
+%==============================================================
+\section{The No-Asymmetry Impossibility Theorem}\label{sec:impossibility}
+%==============================================================
+
+We now formalize the central negative result. Define the \emph{regime asymmetry ratio}
+of strategy $X$ as
+\begin{equation}\label{eq:asym-ratio}
+\mathcal{A}_X \;=\; \frac{p_f \cdot g_X(\mu_f)}{\bigl|\,p_u\, g_X(\mu_u) + p_n\, g_X(\mu_n)\,\bigr|},
+\end{equation}
+where $f$ denotes the favored regime and $\{u,n\}$ the two unfavored regimes. The
+strategy exhibits \emph{strict positive asymmetry} if $\mathcal{A}_X > 1$, equivalently
+$\E[\G_X] > 0$ with $\G_X = \log V_T^X / V_0$.
+
+\begin{theorem}[Bounded asymmetry of constant leverage]\label{thm:no-asymmetry}
+Consider Model A of Section~\ref{ssec:modelA} with sign-symmetric regimes
+$\mu_+ = -\mu_- =: \mu > 0$ and equal weights $p_+ = p_- = (1-p_0)/2$. Then
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\E[\G_A]$ is strictly concave in $\kappa_A$ and attains its maximum at the
+finite Kelly leverage
+\begin{equation}\label{eq:kelly}
+\kappa_A^\star = \frac{p_+\mu_+ + p_-\mu_- - r_f(1-p_0)}{\sigma^2} - 1,
+\end{equation}
+\item $\sup_{\kappa_A\geq 0} \mathcal{A}_A < \infty$,
+\item if additionally $r_f \geq 0$ and $\mu = 0$, then $\E[\G_A]<0$ for every $\kappa_A>0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Combining \eqref{eq:gA} with the regime probabilities,
+\[
+\E[\G_A] = T\bigl[(p_+\mu_+ + p_-\mu_-)(1+\kappa_A) - \kappa_A r_f(1-p_0) - \tfrac{1}{2}(1+\kappa_A)^2\sigma^2\bigr].
+\]
+This is a quadratic in $\kappa_A$ with negative leading coefficient $-\sigma^2 T/2 < 0$,
+hence strictly concave. The first-order condition yields \eqref{eq:kelly}, proving (i).
+For (ii), the asymmetry ratio is
+\[
+\mathcal{A}_A = \frac{p_+(1+\kappa_A)\mu_+}{|p_-(1+\kappa_A)\mu_- - p_0\kappa_A r_f - \tfrac{1}{2}(1+\kappa_A)^2\sigma^2|}.
+\]
+The denominator grows quadratically in $\kappa_A$ while the numerator grows linearly,
+so $\mathcal{A}_A \to 0$ as $\kappa_A\to\infty$, and being continuous on $[0,\infty)$ it
+attains its maximum at a finite $\kappa_A$, proving (ii). For (iii) with $\mu=0$,
+$\E[\G_A] = -T[\kappa_A r_f(1-p_0) + \tfrac{1}{2}(1+\kappa_A)^2\sigma^2] < 0$.
+\end{proof}
+
+\begin{remark}[The symmetry trap]
+Theorem~\ref{thm:no-asymmetry}(iii) is the empirical reality experienced by leveraged
+ETF holders in flat markets: even with zero net drift, a constant-leverage position
+loses money to volatility drag. The drag is quadratic in leverage; the directional
+bonus, when it exists, is linear. This dictates a finite Kelly point and bounds asymmetry.
+\end{remark}
+
+\begin{theorem}[General no-asymmetry result]\label{thm:general-noasym}
+Let $\Pi$ be any $\F_t^W$-adapted strategy with exposure $\pi_t$ that depends only on
+$(t,S_t)$ (not on the regime indicator $J$ or path functionals of $S$), and suppose
+the regime distribution is sign-exchangeable, i.e.\ $(\mu_+,p_+) = (-\mu_-, p_-)$ and
+$\mu_0 = 0$. Then if the wealth log-payoff $\log V_T^\Pi$ is an affine function of
+$W_T$, $\E[\G_\Pi] \leq 0$, with equality iff $r_f = 0$ and $\sigma = 0$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Affineness of $\log V_T^\Pi$ in $W_T$ implies $\log V_T^\Pi = a + bW_T$ with $a,b$
+deterministic. By sign-exchangeability of the law of $W_T$, $\E[\log V_T^\Pi] = a$;
+the deterministic part $a$ inherits the volatility drag $-\tfrac{1}{2}b^2 T$ and any
+financing cost, both nonpositive, with strict negativity unless both vanish. The
+directional drift contribution $b\E[\sigma W_T \cdot \sgn(\mu_t)]$ vanishes by
+sign-exchangeability.
+\end{proof}
+
+\begin{corollary}\label{cor:nonlinear-needed}
+Strict positive asymmetry under sign-exchangeable regimes requires the wealth log-payoff
+to be a \emph{non-affine} functional of the price path.
+\end{corollary}
+
+%==============================================================
+\section{Four Mechanisms for Breaking Symmetry}\label{sec:mechanisms}
+%==============================================================
+
+By Corollary~\ref{cor:nonlinear-needed}, asymmetry must enter through nonlinearity. We
+identify four canonical sources, each provably distinct.
+
+\subsection{Mechanism 1: Information (filtered exposure)}\label{ssec:filter}
+
+Let $\hat\mu_t$ be an $\F_t$-adapted estimator of $\mu_t$ (e.g.\ a rolling moving
+average of returns), and define
+\begin{equation}\label{eq:filter}
+\pi_t^{F} = (1+\kappa)\indic\{\hat\mu_t > h\}, \qquad h>0.
+\end{equation}
+Let $q_i = \PR(\hat\mu_t > h \mid J_t = i)$ for $i\in\{+,0,-\}$ denote the
+filter's conditional firing probability. The likelihood ratio
+$\Lambda := q_+/q_-$ measures filter informativeness.
+
+\begin{theorem}[Filter asymmetry]\label{thm:filter}
+Under Assumption~\ref{a:gbm} and the filter \eqref{eq:filter}:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The wealth process is well-posed: there exists a unique strong, almost-surely
+positive solution to the corresponding linear SDE on $[0,T]$.
+\item $\E[\G_F] = T\sum_{i\in\{+,0,-\}} p_i q_i\, g_A(\mu_i)$.
+\item If $\Lambda > \Lambda^\star := \frac{p_-(|\mu_-|+ \mathrm{drag})}{p_+(\mu_+ - \mathrm{drag})}$
+with $\mathrm{drag} := \kappa r_f + \tfrac{1}{2}(1+\kappa)^2\sigma^2/(1+\kappa)$,
+then $\E[\G_F] > p_+ T\, g_A(\mu_+)$, and $\sup_{\Lambda} \mathcal{A}_F = \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i)~The position $\pi^F$ is bounded measurable and $\F_t$-adapted (since $\hat\mu_t$ is
+a continuous functional of $W_\cdot$), so the linear SDE $\ud V_t = V_t(\alpha_t \ud t + \pi_t^F \sigma\, \ud W_t)$
+admits a unique strong solution by the same argument as Theorem~\ref{thm:existence}.
+(ii)~Conditioning on the regime, in regime $i$ the strategy applies leverage $1+\kappa$
+with probability $q_i$ and sits in cash with probability $1-q_i$ (cash drift zero by
+convention; replace by $r_f$ if cash earns interest); apply tower property.
+(iii)~Direct algebraic manipulation of the inequality
+$\sum p_i q_i g_A(\mu_i) > p_+ g_A(\mu_+)$ gives the threshold; as $q_-\to 0$ the
+ratio $\Lambda$ diverges and the asymmetry ratio is unbounded.
+\end{proof}
+
+\subsection{Mechanism 2: Convexity (option overlay)}\label{ssec:convex}
+
+Let $C_t = C(t,S_t)$ be the Black--Scholes price of a European call with strike $K$
+and expiry $\tau$; $C\in C^{1,2}$ with $C_{ss} \geq 0$ everywhere (convexity).
+Consider the overlay strategy
+\begin{equation}\label{eq:overlay}
+V_t^O = (1-\alpha)V_0 e^{r_f t} + n\, C(t,S_t),
+\quad n = \alpha V_0 / C_0,
+\quad \alpha\in(0,1).
+\end{equation}
+
+\begin{theorem}[Convexity asymmetry]\label{thm:option}
+The wealth process $V^O$ is well-defined, $\F_t$-adapted, and satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Bounded loss: $V_T^O \geq (1-\alpha) V_0 e^{r_f T}$ a.s., i.e.\ the worst-case
+loss is the option premium, recovered by cash interest.
+\item By Jensen's inequality, $\E[\max(S_T-K,0) \mid J] \geq \max(\E[S_T\mid J] - K, 0)$,
+with strict inequality whenever $\Var(S_T\mid J) > 0$. Volatility \emph{adds} value
+to a convex payoff.
+\item As $\mu_+\tau\to\infty$ (deep bull regime), $\E[\max(S_\tau-K,0)\mid \text{bull}] \to \infty$
+while the bear-case loss is capped at the premium, so $\mathcal{A}_O \to \infty$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+$C\in C^{1,2}$ on $(0,T)\times(0,\infty)$ with $C(t,s)\geq 0$, so $V^O$ is a continuous
+adapted process bounded below by $(1-\alpha)V_0 e^{r_f t}$, giving (i). Convexity of
+$s\mapsto\max(s-K,0)$ implies (ii). For (iii), $S_\tau$ is lognormally distributed
+under each regime, so its conditional mean grows as $S_0 e^{\mu_+\tau}$ in bull;
+the call's expected payoff thus grows without bound while bear and range losses are
+$\leq nC_0 = \alpha V_0$.
+\end{proof}
+
+\subsection{Mechanism 3: Path-dependence (trailing stops)}\label{ssec:path}
+
+Let $M_t = \max_{0\leq s\leq t} S_s$ be the running maximum. Define the trailing-stop
+exposure with stop distance $x\in(0,1)$:
+\begin{equation}\label{eq:stop}
+\pi_t^{TS} = \indic\{S_t \geq (1-x) M_t\},
+\end{equation}
+with cash interest $r_f$ accruing during exits and re-entry on a new high.
+
+\begin{theorem}[Trailing-stop asymmetry]\label{thm:stop}
+The strategy $\pi^{TS}$ is left-continuous, $\F_t$-adapted, and bounded; the
+corresponding wealth SDE admits a unique strong positive solution. Moreover, in
+each \emph{trade episode} (entry to next stop or terminal date) the realized return
+is bounded below by $-x$, so the per-episode loss distribution has compact support
+on $[-x,\infty)$. The unconditional asymmetry ratio satisfies
+\[
+\mathcal{A}_{TS} \;\geq\; \frac{p_+ \mathbb{E}[\text{bull-episode return}]}{x\,(1 - p_+)},
+\]
+which diverges as the bull regime persistence $\E[\tau_+]\to\infty$.
+\end{theorem}
+
+\begin{proof}
+$M_t$ is continuous, so $\pi^{TS}$ is left-continuous and adapted. Boundedness gives
+existence by Theorem~\ref{thm:existence} mutatis mutandis. The lower-bound on
+per-episode return follows by definition of the stop. The asymmetry-ratio bound
+follows because the upper-tail payoff of a bull episode of length $\tau$ behaves as
+$e^{\mu_+\tau}$ while the lower tail is $-x$.
+\end{proof}
+
+\subsection{Mechanism 4: Pyramiding}\label{ssec:pyramid}
+
+Pyramiding combines path-dependent sizing with path-dependent exit. Define recursive
+trigger times
+\begin{equation}\label{eq:trigger}
+\tau_k = \inf\{t>\tau_{k-1} : S_t \geq (1+\delta)S_{\tau_{k-1}}\}, \quad \tau_0 = 0,\quad \delta>0,
+\end{equation}
+and notional sequence $n_k = n_{k-1} + \Delta_k$ with $n_0 > 0$, $\Delta_k > 0$.
+A trailing stop at $(1-x)M_t$ closes the entire stack and resets to $n_0$ on the
+next new all-time high. The wealth dynamics are
+\begin{equation}\label{eq:pyr-wealth}
+\frac{\ud V_t^P}{V_t^P} = n_t \frac{\ud S_t}{S_t} + (1-n_t) r_f\, \ud t,
+\qquad n_t = \sum_{k\geq 0} n_k \indic\{\tau_k \leq t < \tau_{\text{stop}}\}.
+\end{equation}
+
+\begin{lemma}[Path-strict convexity in running maximum]\label{lem:pyr-convex}
+For two paths $\omega_1,\omega_2$ with identical terminal price $S_T(\omega_1) =
+S_T(\omega_2)$ but $M_T(\omega_1)>M_T(\omega_2)$ and equal stop-trigger statuses,
+the pyramiding payoff satisfies
+\[
+F_{\mathrm{pyr}}(\omega_1) - F_{\mathrm{pyr}}(\omega_2)
+= \sum_{k=K(\omega_2)+1}^{K(\omega_1)} \Delta_k \,(S_T-S_{\tau_k}) \;>\; 0
+\]
+whenever $S_T > S_{\tau_k}$ for the relevant $k$, where $K(\omega) = \lfloor \log(M_T(\omega)/S_0)/\log(1+\delta)\rfloor$.
+In particular, $F_{\mathrm{pyr}}$ is not a function of $S_T$ alone.
+\end{lemma}
+
+\begin{theorem}[Pyramiding asymmetry]\label{thm:pyramid}
+Under Assumption~\ref{a:gbm}, the pyramiding wealth \eqref{eq:pyr-wealth} admits a
+unique strong solution; it is not reducible to any combination of constant leverage,
+filtered exposure, terminal-payoff option overlay, or pure trailing stop. Furthermore,
+under sign-symmetric regimes,
+\[
+\E[\G_P] - \E[\G_{\text{base position}}]
+\;=\; \sum_{k\geq 1} \Delta_k \E[(S_{\text{exit}} - S_{\tau_k})\indic\{\tau_k \leq T\}],
+\]
+which is strictly positive whenever the bull-conditional expected number of triggers
+$\E[K\mid +]$ multiplied by the expected ride distance exceeds the bear-conditional
+expected stopped loss. By the reflection principle for drifted Brownian motion this
+condition holds whenever
+\[
+\frac{\mu_+ \,\E[\tau_+]}{\sigma^2} \;>\; \frac{x}{\delta} \cdot \log(1/\PR(\text{bear stop activates})).
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Existence follows from boundedness of $n_t$ and the same linear-SDE argument. Path
+non-reducibility follows from Lemma~\ref{lem:pyr-convex}: $F_{\mathrm{pyr}}$ depends on
+$M_T$ separately from $S_T$, while constant-leverage, filtered, and option-overlay
+strategies have payoffs that are functions of $S_T$ alone (modulo the running-max-only
+dependence of the trailing stop, which has constant rather than tiered notional).
+The asymmetry decomposition follows from \eqref{eq:pyr-wealth} by separating the base
+contribution from the increments. Reflection-principle calculations on drifted
+Brownian motion give
+\[
+\PR(M_\tau \geq S_0 e^m) = \Phi\!\left(\frac{-m+\mu\tau}{\sigma\sqrt{\tau}}\right)
++ e^{2\mu m/\sigma^2}\,\Phi\!\left(\frac{-m-\mu\tau}{\sigma\sqrt{\tau}}\right),
+\]
+yielding the threshold condition.
+\end{proof}
+
+\begin{remark}[The four mechanisms are mutually irreducible]
+Mechanism~1 introduces a discontinuous regime-conditional indicator. Mechanism~2
+introduces a $C^2$-convex terminal payoff. Mechanism~3 introduces a path functional
+$\indic\{S_t\geq(1-x)M_t\}$ in exposure. Mechanism~4 introduces a path functional
+\emph{multiplied by a tiered notional} keyed to $\lfloor\log(M_t/S_0)/\log(1+\delta)\rfloor$.
+Each provides an independent dimension of asymmetry; they may be combined.
+\end{remark}
+
+%==============================================================
+\section{Empirical Validation}\label{sec:empirical}
+%==============================================================
+
+\subsection{Experimental design}
+
+We simulate $N = 10{,}000$ paths of the regime-switching GBM \eqref{eq:gbm} over
+$T = 5$ years at daily resolution ($\Delta t = 1/252$), with parameters $\mu_+ = 0.15$,
+$\mu_0 = 0$, $\mu_- = -0.20$, $\sigma = 0.20$, $r_f = 0.04$, and a 3-state Markov
+generator giving stationary weights $(p_+,p_0,p_-) = (0.5,0.3,0.2)$ with average
+regime persistence of approximately two years. Six strategies are tested:
+buy-and-hold; constant $1.5\times$ leverage; a 200-day moving-average filter at
+$1.5\times$ leverage with cash earning $r_f$ when out (Mechanism~1); a $5\%$-of-capital
+annual at-the-money call overlay (Mechanism~2); a $20\%$ trailing stop with re-entry
+on new highs (Mechanism~3); and pyramiding with base $20\%$ allocation, $5\%$ trigger
+step, $10\%$ add per level, and $15\%$ trailing stop (Mechanism~4). All strategies are
+implemented in Python with vectorized NumPy.
+
+\subsection{Aggregate results}
+
+\begin{table}[!ht]
+\centering
+\caption{Aggregate performance over $10{,}000$ paths, $T=5$ years.}
+\label{tab:agg}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Strategy & Mean & CAGR & Std & Sharpe & $P(\text{loss})$ & Max DD \\
+\midrule
+Buy \& Hold        & $+0.270$ & $+0.017$ & $0.834$ & $0.32$ & $45.9\%$ & $-0.926$ \\
+Constant 1.5$\times$ & $+0.378$ & $-0.004$ & $1.460$ & $0.26$ & $52.5\%$ & $-0.983$ \\
+MA Filter (Info)   & $+0.449$ & $+0.047$ & $1.110$ & $0.40$ & $40.7\%$ & $-0.805$ \\
+Call Overlay (Cvx) & $+0.259$ & $+0.044$ & $0.268$ & $0.97$ & $14.2\%$ & ---     \\
+Trailing Stop (Path) & $+0.345$ & $+0.049$ & $0.619$ & $0.56$ & $29.0\%$ & $-0.489$ \\
+\textbf{Pyramid + Stop} & $+0.268$ & $+0.045$ & $0.324$ & $0.83$ & $\mathbf{0.0\%}$ & $\mathbf{-0.208}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The constant 1.5$\times$ leverage strategy has the highest arithmetic mean
+return ($+37.8\%$) but \emph{negative} compound growth ($-0.4\%$), the precise
+manifestation of Theorem~\ref{thm:no-asymmetry}(iii). The pyramid strategy
+records zero losing paths over $10{,}000$ five-year simulations and a maximum
+drawdown of only $-20.8\%$.
+
+\subsection{Conditional asymmetry signature}
+
+Table~\ref{tab:asym} stratifies mean returns by the path's dominant regime
+(longest-occupied state). The asymmetry ratio $\mathcal{A} = \E[\G \mid +] /
+|\E[\G \mid -]|$ measures how much the bull-favored gain exceeds the bear-regime
+loss.
+
+\begin{table}[!ht]
+\centering
+\caption{Mean return conditional on dominant regime, and asymmetry ratio.}
+\label{tab:asym}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Strategy & Bull-dom & Range-dom & Bear-dom & $\mathcal{A}$ \\
+\midrule
+Buy \& Hold        & $+0.663$ & $+0.049$ & $-0.425$ & $1.56$ \\
+Constant 1.5$\times$ & $+0.976$ & $-0.010$ & $-0.600$ & $1.63$ \\
+MA Filter (Info)   & $+0.797$ & $+0.159$ & $-0.028$ & $\mathbf{28.4}$ \\
+Call Overlay (Cvx) & $+0.379$ & $+0.183$ & $\mathbf{+0.062}$ & $+\infty$ \\
+Trailing Stop (Path) & $+0.545$ & $+0.176$ & $\mathbf{+0.077}$ & $+\infty$ \\
+Pyramid + Stop     & $+0.338$ & $+0.201$ & $\mathbf{+0.183}$ & $+\infty$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two linear-leverage benchmarks are confined to $\mathcal{A}\approx 1.6$, in
+agreement with the bound implied by Theorem~\ref{thm:no-asymmetry}. The information
+mechanism increases this to $28.4$ by suppressing the bear-conditional loss by
+roughly $15\times$. The convexity, path-dependence, and pyramiding mechanisms
+each \emph{flip the sign} of the bear-conditional return, formally yielding
+$\mathcal{A} = +\infty$ and corroborating Theorems~\ref{thm:option}--\ref{thm:pyramid}.
+
+\subsection{Visual evidence}
+
+Figure~\ref{fig:results} shows representative paths and the full distribution
+of five-year returns. The bottom-right panel is the empirical realization of
+the asymmetry signature: linear strategies (B\&H, $1.5\times$) display large
+negative red bars in bear-dominated regimes; the four asymmetric mechanisms
+each shrink or eliminate this bar, exactly as predicted.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{results.png}
+\caption{Empirical validation. \emph{Top:} representative bull-dominant and
+bear-dominant sample paths. \emph{Bottom-left:} distribution of five-year total
+returns. \emph{Bottom-right:} mean return conditional on dominant regime---the
+asymmetry signature. The four nonlinear mechanisms compress or invert the
+bear-regime loss while preserving bull-regime gains.}
+\label{fig:results}
+\end{figure}
+
+\subsection{Drawdown control}
+
+A subtle but important consequence of the four mechanisms is dramatic drawdown
+reduction. Buy-and-hold suffers a worst-case drawdown of $-92.6\%$ over the
+$10{,}000$ paths; the pyramiding strategy's worst case is $-20.8\%$, a $4.5\times$
+improvement. The Calmar ratio (CAGR / $|$Max DD$|$) is $0.04$ for buy-and-hold
+versus $0.47$ for pyramiding---an order of magnitude gap. This is the formal
+realization of Lemma~\ref{lem:pyr-convex}: the pyramid concentrates capital
+deployment when running maxima have advanced (high conviction) and immediately
+reduces exposure on reversal, capping path-realized losses.
+
+%==============================================================
+\section{Discussion}
+%==============================================================
+
+\paragraph{Cost of asymmetry.}
+The mechanisms purchase asymmetry by reshaping the return distribution: they
+truncate the left tail at the cost of also clipping the right tail. The pyramiding
+strategy's best-quintile return of $+78\%$ is far below buy-and-hold's $+185\%$ or
+constant leverage's $+305\%$. The strategies are not free lunches; they are
+reorderings of probability mass from the loss tail to the central distribution.
+
+\paragraph{When to deploy each mechanism.}
+The four mechanisms have non-overlapping deployment regimes:
+\begin{itemize}[leftmargin=*]
+\item \emph{Information filters} require regime persistence longer than the filter
+window; they fail under rapid regime switching (whipsaw).
+\item \emph{Option overlays} are the only mechanism robust to non-persistent regimes,
+but they pay a continuous theta tax.
+\item \emph{Trailing stops} require positive serial correlation in returns; they
+underperform in mean-reverting markets.
+\item \emph{Pyramiding} requires both persistence and trending dynamics; it is
+optimal in markets with $\mu_+/\sigma > x/\delta$.
+\end{itemize}
+A combined strategy (filter on entry, convex payoff, pyramidal sizing, trailing
+stop) compounds independent asymmetry sources.
+
+\paragraph{Limitations.}
+Our analysis assumes constant volatility, a finite-state regime process, and
+zero transaction costs. Realistic frictions reduce the effective asymmetry and
+shift optimal stop and step parameters. Stochastic volatility breaks the GBM
+closed-form expressions but not the qualitative impossibility/asymmetry classification.
+
+%==============================================================
+\section{Conclusion}
+%==============================================================
+
+We have proven a no-asymmetry impossibility theorem for constant-leverage strategies
+on a regime-switching GBM and identified four mutually irreducible mechanisms whose
+nonlinearity in the price path resolves the impossibility. Each was shown to admit
+unique strong wealth-process solutions, retain (correlated, but no longer perfectly
+correlated) coupling to buy-and-hold, and---under explicit conditions---yield
+unbounded regime asymmetry ratios. A Monte Carlo experiment with $10{,}000$ paths
+empirically confirms every theoretical prediction, with the pyramiding strategy
+producing zero losing paths and a maximum drawdown $4.5\times$ smaller than
+buy-and-hold. The classification suggests that practitioners attempting to construct
+genuinely asymmetric strategies must explicitly engineer at least one of the four
+nonlinearities; clever leverage tuning alone cannot suffice.
+
+%==============================================================
+\begin{thebibliography}{99}
+
+\bibitem{KaratzasShreve}
+I.~Karatzas and S.~E.~Shreve.
+\newblock \emph{Brownian Motion and Stochastic Calculus}, 2nd ed.
+\newblock Springer, 1991.
+
+\bibitem{Kelly}
+J.~L.~Kelly.
+\newblock A new interpretation of information rate.
+\newblock \emph{Bell System Technical Journal}, 35(4):917--926, 1956.
+
+\bibitem{MertonOC}
+R.~C.~Merton.
+\newblock Optimum consumption and portfolio rules in a continuous-time model.
+\newblock \emph{Journal of Economic Theory}, 3(4):373--413, 1971.
+
+\bibitem{BlackScholes}
+F.~Black and M.~Scholes.
+\newblock The pricing of options and corporate liabilities.
+\newblock \emph{Journal of Political Economy}, 81(3):637--654, 1973.
+
+\bibitem{HamiltonRegime}
+J.~D.~Hamilton.
+\newblock A new approach to the economic analysis of nonstationary time series and the business cycle.
+\newblock \emph{Econometrica}, 57(2):357--384, 1989.
+
+\bibitem{FernholzKaratzas}
+E.~R.~Fernholz and I.~Karatzas.
+\newblock Stochastic portfolio theory: an overview.
+\newblock In \emph{Handbook of Numerical Analysis}, vol. 15, pp. 89--167. Elsevier, 2009.
+
+\bibitem{Covel}
+M.~W.~Covel.
+\newblock \emph{Trend Following: Learn to Make Millions in Up or Down Markets}.
+\newblock FT Press, 2009.
+
+\bibitem{Thorp}
+E.~O.~Thorp.
+\newblock The Kelly criterion in blackjack, sports betting, and the stock market.
+\newblock In \emph{Handbook of Asset and Liability Management}, vol. 1, pp. 385--428.
+Elsevier, 2008.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,14 @@
+slug: paper_001
+title: "Regime-Asymmetric Trading Strategies: A No-Asymmetry Impossibility Theorem and Four Mechanisms for Its Resolution"
+authors:
+  - name: Empirical Validation Study
+date: 2026-05-09
+abstract: >
+  We study trading strategies on a regime-switching geometric Brownian motion and ask
+  when a strategy can be (i) profitable in one market regime, (ii) lossy in the others,
+  and (iii) asymmetrically profitable. We prove a no-asymmetry impossibility theorem
+  for constant-leverage strategies on sign-symmetric regime models, then identify four
+  mechanisms — information, convexity, path-dependence, pyramiding — that break it.
+  A Monte Carlo study on 10,000 paths over five years confirms every prediction.
+tags: [quantitative-finance, regime-switching, monte-carlo, kelly]
+draft: false
