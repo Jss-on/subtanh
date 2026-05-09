@@ -11,6 +11,7 @@ Then generate dist/index.html listing all papers.
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,10 @@ from typing import Any
 
 import yaml
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from PIL import Image, ImageDraw, ImageFont
+
+INCLUDE_GFX_RE = re.compile(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}")
+GFX_EXT_FALLBACKS = (".png", ".pdf", ".jpg", ".jpeg")
 
 ROOT = Path(__file__).resolve().parent.parent
 PAPERS_DIR = ROOT / "papers"
@@ -96,6 +101,53 @@ def run(cmd: list[str], cwd: Path) -> None:
         raise SystemExit(f"command failed: {' '.join(cmd)} (exit {proc.returncode})")
 
 
+def _make_placeholder_png(path: Path, label: str, w: int = 1200, h: int = 600) -> None:
+    img = Image.new("RGB", (w, h), color=(245, 245, 245))
+    draw = ImageDraw.Draw(img)
+    for i in range(6):
+        draw.rectangle([i, i, w - 1 - i, h - 1 - i], outline=(200, 50, 50))
+    font = None
+    for candidate in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "DejaVuSans-Bold.ttf",
+    ):
+        try:
+            font = ImageFont.truetype(candidate, 36)
+            break
+        except (OSError, IOError):
+            continue
+    if font is None:
+        font = ImageFont.load_default()
+    bbox = draw.textbbox((0, 0), label, font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    draw.text(((w - tw) / 2, (h - th) / 2), label, fill=(180, 30, 30), font=font)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path, "PNG")
+
+
+def ensure_figures(work_dir: Path) -> list[str]:
+    """Scan main.tex for \\includegraphics references; create labeled placeholders for missing files."""
+    tex_path = work_dir / "main.tex"
+    if not tex_path.exists():
+        return []
+    tex = tex_path.read_text(encoding="utf-8", errors="ignore")
+    created: list[str] = []
+    for raw in INCLUDE_GFX_RE.findall(tex):
+        ref = raw.strip()
+        candidates: list[str] = [ref]
+        if "." not in Path(ref).name:
+            candidates.extend(f"{ref}{ext}" for ext in GFX_EXT_FALLBACKS)
+        if any((work_dir / c).exists() for c in candidates):
+            continue
+        target = work_dir / (ref if "." in Path(ref).name else f"{ref}.png")
+        _make_placeholder_png(target, label=f"MISSING: {ref}")
+        created.append(ref)
+    if created:
+        print(f"  [warn] generated placeholders for missing figures: {', '.join(created)}")
+    return created
+
+
 def build_pdf(paper: Paper, out_dir: Path) -> Path | None:
     """Compile main.tex -> PDF via latexmk. Returns dist path or None on skip."""
     work = out_dir / "_pdf_build"
@@ -103,6 +155,7 @@ def build_pdf(paper: Paper, out_dir: Path) -> Path | None:
     for src in paper.src_dir.iterdir():
         if src.is_file():
             shutil.copy2(src, work / src.name)
+    ensure_figures(work)
     run(
         [
             "latexmk",
@@ -130,6 +183,7 @@ def build_html(paper: Paper, out_dir: Path) -> Path | None:
     for src in paper.src_dir.iterdir():
         if src.is_file():
             shutil.copy2(src, work / src.name)
+    ensure_figures(work)
     xml_path = work / "main.xml"
     run(
         [
